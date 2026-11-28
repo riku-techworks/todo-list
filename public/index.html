@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!--CSS-->
+    <link rel="stylesheet" href="css/reset.css" />
+    <link rel="stylesheet" href="css/index.css" />
+    <title>ToDoアプリ</title>
+  </head>
+  <body>
+    <!--アプリ名-->
+    <h1 class="app-name">todoリスト</h1>
+
+    <!--タスク登録-->
+    <section id="add-task">
+      <h2 class="section-title add-task-title">タスクを登録</h2>
+
+      <div class="add-name-outer">
+        <label for="add-task-name">タスク名</label>
+        <input id="add-task-name" type="text" placeholder="ランニング" />
+      </div>
+      <div class="add-detail-outer">
+        <label for="add-task-detail">タスク内容</label>
+        <textarea id="add-task-detail" placeholder="5kmランニングする"></textarea>
+      </div>
+
+      <button id="add-button" class="button" type="button">追加</button>
+    </section>
+
+    <!--タスクの一覧表示-->
+    <section id="display-tasks">
+      <h2 class="section-title task-lists-title">タスク一覧</h2>
+      <button id="display-button" class="button">表示</button>
+
+      <div id="task-lists"></div>
+    </section>
+
+    <!--モーダル背景-->
+    <div class="modal-bk hidden"></div>
+
+    <div class="update-modal hidden">
+      <h2 class="update-task-title">タスクの更新</h2>
+
+      <div class="task-info">
+        <div class="update-name-outer">
+          <label for="update-task-name">タスク名</label>
+          <input id="update-task-name" type="text" />
+        </div>
+        <div class="update-detail-outer">
+          <label for="update-task-detail">タスク内容</label>
+          <textarea id="update-task-detail"></textarea>
+        </div>
+      </div>
+
+      <div class="update-buttons">
+        <button id="update-button" class="button" type="button">更新</button>
+        <button id="delete-button" class="button" type="button">削除</button>
+      </div>
+    </div>
+    <script src="./scripts/index.js"></script>
+  </body>
+</html>

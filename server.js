@@ -1,104 +1,100 @@
 const express = require("express");
+const path = require("node:path");
 const db = require("./database");
 
 const app = express();
 
 app.use(express.json());
+app.use(express.static(path.join(__dirname, "public")));
 
-let tasks = [
-    {id:1,title:"JavaScriptの勉強",completed:false},
-    {id:2,title:"Expressの勉強",completed:false}
-];
+console.log(path.join(__dirname, "public"));
 
-let nextId = 3;
-
-app.get("/api/tasks",(req,res) => {
-    const tasks = db.prepare("SELECT * FROM tasks ORDER BY id").all();
-    res.json(tasks.map(task => ({
-        ...task,
-        completed:Boolean(task.completed)
-    })));
+//GETリクエスト
+app.get("/api/all", (req, res) => {
+  const tasks = db.prepare("SELECT * FROM tasks ORDER BY id").all();
+  res.json(tasks);
 });
 
-app.post("/api/tasks",(req,res) => {
-    const title = req.body?.title;
+//POSTリクエスト
+app.post("/api/add", (req, res) => {
+  const taskName = req.body?.taskName;
+  const taskDetail = req.body?.taskDetail;
 
-    if(typeof title !== "string" || title.trim() === ""){
-        return res.status(400).json({error:"タスク名を入力してください"});
-    }
+  if (typeof taskName !== "string" || typeof taskDetail !== "string") {
+    return res.status(400).json({ error: "タスク名を入力してください" });
+  }
 
-    const result = db.prepare(
-        "INSERT INTO tasks (title) VALUES (?)"
-    ).run(title.trim());
+  const result = db
+    .prepare("INSERT INTO tasks (taskName,taskDetail) VALUES (?,?)")
+    .run(taskName.trim(), taskDetail.trim());
 
-    const task = db.prepare(
-        "SELECT * FROM tasks WHERE id = ?"
-    ).get(result.lastInsertRowid);
+  const task = db
+    .prepare("SELECT * FROM tasks WHERE id = ?")
+    .get(result.lastInsertRowid);
 
-    res.status(201).json({
-        ...task,
-        completed:Boolean(task.completed)
+  res.status(201).json({
+    ...task,
+  });
+});
+
+//PUTリクエスト
+app.put("/api/update", (req, res) => {
+  const id = Number(req.body?.taskId);
+  const { taskName, taskDetail } = req.body ?? {};
+
+  if (!Number.isSafeInteger(id) || id < 1) {
+    return res.status(400).json({
+      error: "有効なIDを指定してください",
     });
-});
+  }
 
-app.put("/api/tasks/:id",(req,res) => {
-    const id = Number(req.params.id);
-    const {title,completed} = req.body ?? {};
-
-    if(!Number.isSafeInteger(id) || id < 1){
-        return res.status(400).json({
-            error:"有効なIDを指定してください"
-        });
-    }
-
-    if(typeof title !== "string" || title.trim() === "" || typeof completed !== "boolean"){
-        return res.status(400).json({
-            error:"有効なタスク名と完了状態を指定してください"
-        });
-    }
-
-    const result = db.prepare(
-        "UPDATE tasks SET title = ?,completed = ? WHERE id = ?"
-    ).run(title.trim(),Number(completed),id);
-
-    if(result.changes === 0){
-        return res.status(404).json({
-            error:"タスクが見つかりません"
-        });
-    }
-
-    const task = db.prepare(
-        "SELECT * FROM tasks WHERE id = ?"
-    ).get(id);
-
-    res.json({
-        ...task,
-        completed:Boolean(task.completed)
+  if (
+    typeof taskName !== "string" ||
+    taskName.trim() === "" ||
+    typeof taskDetail !== "string" ||
+    taskDetail.trim() === ""
+  ) {
+    return res.status(400).json({
+      error: "有効なタスク名と完了状態を指定してください",
     });
+  }
+
+  const result = db
+    .prepare("UPDATE tasks SET taskName = ?,taskDetail = ? WHERE id = ?")
+    .run(taskName.trim(), taskDetail.trim(), id);
+
+  if (result.changes === 0) {
+    return res.status(404).json({
+      error: "タスクが見つかりません",
+    });
+  }
+
+  res.status(200).json({
+    message: "タスクの更新に成功しました",
+  });
 });
 
-app.delete("/api/tasks/:id",(req,res) => {
-    const id = Number(req.params.id);
+//DELETEリクエスト
+app.delete("/api/delete", (req, res) => {
+  const id = Number(req.body?.taskId);
 
-    if(!Number.isSafeInteger(id) || id < 1){
-        return res.status(400).json({
-            error:"有効なIDを指定してください"
-        });
-    }
+  if (!Number.isSafeInteger(id) || id < 1) {
+    return res.status(400).json({
+      error: "有効なIDを指定してください",
+    });
+  }
 
-    const result = db.prepare(
-        "DELETE FROM tasks WHERE id = ?"
-    ).run(id);
+  const result = db.prepare("DELETE FROM tasks WHERE id = ?").run(id);
 
-    if(result.changes === 0){
-        return res.status(404).json({
-            error:"タスクが見つかりません"
-        });
-    }
+  if (result.changes === 0) {
+    return res.status(404).json({
+      error: "タスクが見つかりません",
+    });
+  }
 
-    res.status(204).send();
-})
+  res.status(204).send();
+});
 
-app.listen(3000,() => {
-    console.log("サーバーが起動しました");
+app.listen(3000, () => {
+  console.log("サーバーが起動しました");
 });
